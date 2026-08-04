@@ -2,13 +2,18 @@ import os
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 from data_models import db, Author, Book
+
 basedir = os.path.abspath(os.path.dirname(__file__))
+
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'data', 'library.sqlite')
 app.config['SECRET_KEY'] = 'book-alchemy-secret-key'
+
 db.init_app(app)
+
 with app.app_context():
     db.create_all()
+
 
 @app.route('/')
 def home():
@@ -24,6 +29,7 @@ def home():
     books = query.all()
     return render_template('home.html', books=books, search_query=search, sort_by=sort_by)
 
+
 @app.route('/add_author', methods=['GET', 'POST'])
 def add_author():
     if request.method == 'POST':
@@ -36,6 +42,7 @@ def add_author():
         flash(f"Author '{name}' added successfully!")
         return redirect(url_for('add_author'))
     return render_template('add_author.html')
+
 
 @app.route('/add_book', methods=['GET', 'POST'])
 def add_book():
@@ -52,6 +59,7 @@ def add_book():
         return redirect(url_for('add_book'))
     return render_template('add_book.html', authors=authors)
 
+
 @app.route('/book/<int:book_id>/delete', methods=['POST'])
 def delete_book(book_id):
     book = db.session.get(Book, book_id)
@@ -64,6 +72,17 @@ def delete_book(book_id):
             db.session.commit()
         flash(f"Book '{book.title}' deleted!")
     return redirect(url_for('home'))
+
+
+@app.route('/author/<int:author_id>/delete', methods=['POST'])
+def delete_author(author_id):
+    author = db.session.get(Author, author_id)
+    if author:
+        db.session.delete(author)
+        db.session.commit()
+        flash(f"Author '{author.name}' and all their books deleted!")
+    return redirect(url_for('home'))
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5002, debug=True)
