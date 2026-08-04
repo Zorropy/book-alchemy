@@ -31,7 +31,11 @@
         {% for book in books %}
             <div>
                 <h3>{{ book.title }}</h3>
-                <p>by {{ book.author.name }}</p>
+                <p>by {{ book.author.name }}
+                    <form action="/author/{{ book.author.id }}/delete" method="POST" style="display:inline;">
+                        <button type="submit" onclick="return confirm('Delete this author and all their books?')">Delete Author</button>
+                    </form>
+                </p>
                 <p>ISBN: {{ book.isbn }}</p>
                 {% if book.publication_year %}<p>{{ book.publication_year }}</p>{% endif %}
                 <form action="/book/{{ book.id }}/delete" method="POST" style="display:inline;">
